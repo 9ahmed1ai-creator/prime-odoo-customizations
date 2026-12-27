@@ -23,8 +23,8 @@ If you prefer not to touch them, put the same logic in a new module that inherit
 
 | Module | Item | Status |
 |---|---|---|
-| `analytic_plan_filter` | 1, 7 | code ready; on live it was imported as a zip, keep the same name |
-| `pivot_ratio_measures` | 2, 3 | code ready; on live it was imported as a zip, keep the same name. Add the month/week fields, their automation and the pivot view from `db-config/`, and depend on `discount_types_sales` and `discount_rate_field` |
+| `analytic_plan_filter` | 1, 7 | code ready; replaces imported module id 1519 on live |
+| `pivot_ratio_measures` | 2, 3 | code ready; replaces imported module id 1520 on live. Add the month/week fields, their automation and the pivot view from `db-config/`, and depend on `discount_types_sales` and `discount_rate_field` |
 | `product_reference` | 6 | to be created from `db-config/` |
 | `analytic_100` | 8 | to be created from `db-config/` (test only) |
 | `pnl_horizontal_groups` | 9 | to be created from `db-config/` (test only) |
@@ -35,8 +35,8 @@ If you prefer not to touch them, put the same logic in a new module that inherit
 
 | # | Change | Source (under `live/`) | Live records | Target module |
 |---|---|---|---|---|
-| 1 | Analytic filter by plan in financial reports | `modules/analytic_plan_filter` (18.0.1.0.1) | module installed | same |
-| 2 | Pivot ratio measures (All Discount Rate) | `modules/pivot_ratio_measures` (18.0.1.0.3) | module installed | same |
+| 1 | Analytic filter by plan in financial reports | `modules/analytic_plan_filter` (18.0.1.0.1) | module id 1519 (imported, older technical name) | `analytic_plan_filter` |
+| 2 | Pivot ratio measures (All Discount Rate) | `modules/pivot_ratio_measures` (18.0.1.0.3) | module id 1520 (imported, older technical name) | `pivot_ratio_measures` |
 | 3 | All Discount Rate: net formula, month/week, invoice pivot | `db-config/automation_all_discount_rate_net.py`, `automation_all_discount_rate_month_week.py`, `pivot_customer_invoices.xml` | automations 8, 9; view 5500; action 261 view_mode; fields `x_all_discount_rate_month`, `x_all_discount_rate_week` (float, stored, readonly, not copied) | formula: `discount_rate_field`; the rest: `pivot_ratio_measures` |
 | 4 | Customer discount value <-> % | `db-config/view_customer_value_editable.xml`, `automation_customer_value_to_pct.py`, `automation_lines_reapply_customer_discount.py` | view 5499; automations 6, 7 | `discount_types_sales` |
 | 5 | After Exceed email only when sub-quotas total > parent total | `db-config/automation_after_exceed_mail.py` | automation 10 | `shell_purchase_requisition` |
@@ -57,9 +57,22 @@ invoice_date, invoice_line_ids, move_type, rate, state, total_discount_amount, v
 
 The other files in `test/` are the test copies of items 2, 3 and 4. For live, use the `live/` files.
 
-## Important
+## Replacing what already runs on live
 
-- The items in section A already run in the live database. When a module that replaces them is installed, archive the
-  matching old records in the same deployment, otherwise the logic runs twice.
-- Do not delete the existing `x_` fields on invoices: they hold data. Adopt them through `ir.model.data`.
-- Deploy to a staging branch built from a recent copy of live and test there before going live.
+The modules and some technical names were renamed in this repository, so they differ from what is installed on live.
+**The renamed modules have not been installed yet: test on staging first.** Suggested order:
+
+1. Archive automations 8 and 9 and view 5500 (they use fields owned by module 1520).
+2. Uninstall the imported modules 1519 and 1520 (Apps, by ID). If they stay installed, the same field
+   (`x_all_discount_rate`) and the same patches are defined twice.
+3. Install the new modules. `x_all_discount_rate_month` and `x_all_discount_rate_week` were created by hand on live:
+   adopt them through `ir.model.data` or delete them before the new module creates them.
+4. Run the month/week code once with context `{'recompute_all_periods': True}`. All the discount-rate `x_` fields are
+   calculated from the invoices, so this fills them again.
+5. For items 4, 5 and 6, archive the old automations (6, 7, 10-14) and views (5499, 5502, 5503) when the new code is
+   deployed, otherwise the logic runs twice. Move the members of group 390 to the new group.
+
+Renamed fields: the two helper fields on `account.move` are now `x_net_disc` and `x_net_base`; on the test database the
+archive flag on analytic plans is now `x_archived` (set the archived plans again).
+
+Deploy to a staging branch built from a recent copy of live and test there before going live.
