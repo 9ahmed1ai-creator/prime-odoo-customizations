@@ -1,0 +1,14 @@
+<!-- Prime LIVE, priority 90. Members of the group get the original (editable) field, everyone else a readonly copy.
+     Saving is also blocked on the server by automations 12 and 14. -->
+<views>
+  <!-- ir.ui.view 5502: product.template, inherits 548 (product.product_template_only_form_view) -->
+  <data>
+    <xpath expr="//field[@name='default_code']" position="after"><field name="default_code" string="Reference" invisible="product_variant_count &gt; 1" readonly="1" groups="!product_reference.group_edit_product_reference"/></xpath>
+    <xpath expr="//field[@name='default_code'][1]" position="attributes"><attribute name="groups">product_reference.group_edit_product_reference</attribute></xpath>
+  </data>
+  <!-- ir.ui.view 5503: product.product, inherits 505 (product.product_normal_form_view) -->
+  <data>
+    <xpath expr="//field[@name='default_code']" position="after"><field name="default_code" readonly="1" groups="!product_reference.group_edit_product_reference"/></xpath>
+    <xpath expr="//field[@name='default_code'][1]" position="attributes"><attribute name="groups">product_reference.group_edit_product_reference</attribute></xpath>
+  </data>
+</views>

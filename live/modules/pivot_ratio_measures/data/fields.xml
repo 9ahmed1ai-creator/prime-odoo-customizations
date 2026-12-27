@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="field_account_move__x_net_disc" model="ir.model.fields">
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="name">x_net_disc</field>
+        <field name="field_description">Net Discount (posted, credit notes negative)</field>
+        <field name="ttype">float</field>
+        <field name="state">manual</field>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_account_move__x_net_base" model="ir.model.fields">
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="name">x_net_base</field>
+        <field name="field_description">Net Amount Before Discount (posted, credit notes negative)</field>
+        <field name="ttype">float</field>
+        <field name="state">manual</field>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_account_move__x_all_discount_rate" model="ir.model.fields">
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="name">x_all_discount_rate</field>
+        <field name="field_description">All Discount Rate</field>
+        <field name="ttype">float</field>
+        <field name="state">manual</field>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="help">Pivot: net discount / net amount before discount x 100 (posted, company 26, credit notes negative) for the rows shown - group by Invoice Date: Month or Week to get the rate per month or week. On one invoice: that invoice's own rate.</field>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+{"model": "account.report.horizontal.group", "report": "Profit and Loss (id 7)", "database": "test",
+ "records": [
+  {"name": "Branch", "rule": {"field_name": "distribution_analytic_account_ids", "domain": "[('plan_id', '=', 126), ('company_id', 'in', [26, False])]"}},
+  {"name": "Customer Channel", "rule": {"field_name": "distribution_analytic_account_ids", "domain": "[('plan_id', '=', 125), ('company_id', 'in', [26, False])]"}},
+  {"name": "Management", "rule": {"field_name": "distribution_analytic_account_ids", "domain": "[('plan_id', '=', 127), ('company_id', 'in', [26, False])]"}},
+  {"name": "Car", "rule": {"field_name": "distribution_analytic_account_ids", "domain": "[('plan_id', '=', 128), ('company_id', 'in', [26, False])]"}}
+ ],
+ "note": "Each column shows the full line amount for every account on the line (not prorated)."}

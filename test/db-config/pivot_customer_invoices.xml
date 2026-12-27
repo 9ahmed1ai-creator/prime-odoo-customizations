@@ -1,0 +1,9 @@
+<!-- Prime TEST
+     ir.ui.view 5508 "customer invoices pivot – All Discount Rate" (account.move, pivot, priority 1)
+     ir.actions.act_window 261 (account.action_move_out_invoice_type) view_mode:
+       "list,kanban,form,activity"  ->  "list,kanban,form,activity,pivot" -->
+<pivot string="Invoices" sample="1">
+    <field name="invoice_date" interval="month" type="row"/>
+    <field name="x_all_discount_rate" type="measure"/>
+    <field name="all_discount_rate" invisible="1"/>  <!-- hides the module's "All Discount Rate %" from Measures -->
+</pivot>

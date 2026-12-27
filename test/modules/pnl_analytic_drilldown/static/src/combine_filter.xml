@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="account_reports.AccountReportFilterAnalyticGroupby" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='content']" position="inside">
+            <div class="dropdown-item gap-2 align-items-center">
+                <label title="One column for the intersection of the chosen accounts, e.g. Branch A + IT">Combine</label>
+                <MultiRecordSelector t-props="getAnalyticCombineProps()"/>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="analytic.AnalyticDistributionPopup" t-inherit-mode="extension">
+        <!-- header: one column per plan only in multi-edit; otherwise Plan + Account -->
+        <xpath expr="//thead//th[@t-foreach='allPlans']" position="attributes">
+            <attribute name="t-if">props.multi_edit</attribute>
+        </xpath>
+        <xpath expr="//thead//th[@t-foreach='allPlans']" position="after">
+            <th t-if="!props.multi_edit">الخطة التحليلية</th>
+            <th t-if="!props.multi_edit">الحساب التحليلي</th>
+        </xpath>
+        <!-- body -->
+        <xpath expr="//tbody//t[contains(@t-foreach, 'x_plan')]" position="attributes">
+            <attribute name="t-if">props.multi_edit</attribute>
+        </xpath>
+        <xpath expr="//tbody//t[contains(@t-foreach, 'x_plan')]" position="after">
+            <t t-if="!props.multi_edit">
+                <t t-set="kp" t-value="planFirstLinePlan(line, data.record)"/>
+                <td class="o_plan_first_plan_cell">
+                    <select class="o_input" t-on-change="(ev) => this.planFirstSetPlan(line, data.record, ev.target.value)">
+                        <option value="" t-att-selected="!kp">-- اختر الخطة --</option>
+                        <t t-foreach="allPlans" t-as="plan" t-key="plan.id">
+                            <option t-if="plan.column_name in data.record.fields" t-att-value="plan.column_name" t-att-selected="kp === plan.column_name" t-out="plan.name"/>
+                        </t>
+                    </select>
+                </td>
+                <td class="o_plan_first_account_cell">
+                    <Field t-if="kp" id="kp" name="kp" record="data.record" domain="data.record.fields[kp].domain" canOpen="false" canCreate="false" canCreateEdit="false" canQuickCreate="false"/>
+                    <span t-else="" class="text-muted fst-italic">اختر الخطة التحليلية أولاً</span>
+                    <t t-foreach="planFirstOtherPlans(line, data.record)" t-as="other" t-key="other_index">
+                        <div class="small text-muted" t-out="'+ ' + other"/>
+                    </t>
+                </td>
+            </t>
+        </xpath>
+    </t>
+</templates>

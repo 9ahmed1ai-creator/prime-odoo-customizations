@@ -1,0 +1,8 @@
+<!-- ir.ui.view id 5499 (Prime LIVE) · name "account.move customer_value editable"
+     model account.move · inherit 3681 (discount_types_sales account.move.form.inherit) · priority 99 -->
+<data>
+  <xpath expr="//field[@name='customer_value']" position="attributes">
+    <attribute name="readonly">0</attribute>
+    <attribute name="force_save">0</attribute>
+  </xpath>
+</data>

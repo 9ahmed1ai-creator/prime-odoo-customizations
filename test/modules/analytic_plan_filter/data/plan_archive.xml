@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Archived flag (analytic plans have no native "active" field in Odoo 18) -->
+    <record id="field_plan_x_archived" model="ir.model.fields">
+        <field name="model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="name">x_archived</field>
+        <field name="field_description">Archived</field>
+        <field name="ttype">boolean</field>
+        <field name="copied" eval="False"/>
+    </record>
+
+    <!-- Archive / Unarchive (also in the Action menu of the list) -->
+    <record id="action_plan_archive" model="ir.actions.server">
+        <field name="name">Archive</field>
+        <field name="model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="binding_model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.write({'x_archived': True, 'default_applicability': 'unavailable'})</field>
+    </record>
+    <record id="action_plan_unarchive" model="ir.actions.server">
+        <field name="name">Unarchive</field>
+        <field name="model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="binding_model_id" ref="analytic.model_account_analytic_plan"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.write({'x_archived': False, 'default_applicability': 'optional'})</field>
+    </record>
+
+    <!-- Search view: hide archived by default -->
+    <record id="plan_search_view" model="ir.ui.view">
+        <field name="name">account.analytic.plan.search.plan_filter</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <filter name="plan_active" string="Active" domain="[('x_archived', '=', False)]"/>
+                <filter name="plan_archived" string="Archived" domain="[('x_archived', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="analytic.account_analytic_plan_action" model="ir.actions.act_window">
+        <field name="search_view_id" ref="plan_search_view"/>
+        <field name="context">{'search_default_plan_active': 1}</field>
+    </record>
+
+    <!-- List: show archived rows greyed out -->
+    <record id="plan_list_view_inherit" model="ir.ui.view">
+        <field name="name">account.analytic.plan.list.plan_filter</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-muted">x_archived</attribute>
+            </xpath>
+            <xpath expr="//field[@name='color']" position="after">
+                <field name="x_archived" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Form: Archive / Unarchive buttons + ribbon -->
+    <record id="plan_form_view_inherit" model="ir.ui.view">
+        <field name="name">account.analytic.plan.form.plan_filter</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="%(analytic_plan_filter.action_plan_archive)d" type="action" string="Archive"
+                            invisible="x_archived" confirm="Archive this plan? It will be hidden and set to Unavailable."/>
+                    <button name="%(analytic_plan_filter.action_plan_unarchive)d" type="action" string="Unarchive"
+                            invisible="not x_archived"/>
+                </header>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="after">
+                <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="not x_archived"/>
+                <field name="x_archived" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

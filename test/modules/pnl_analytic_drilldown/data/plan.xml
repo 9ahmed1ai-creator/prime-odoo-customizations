@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- holds the technical "combination" accounts; archived (analytic_plan_filter) so it is
+         never offered in the filters, unavailable in distributions -->
+    <record id="plan_combine_technical" model="account.analytic.plan">
+        <field name="name">Combine (technical)</field>
+        <field name="default_applicability">unavailable</field>
+        <field name="x_archived" eval="True"/>
+    </record>
+</odoo>
