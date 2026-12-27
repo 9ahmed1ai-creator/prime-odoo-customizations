@@ -5,8 +5,31 @@ For the developer: move these changes into the repository connected to the datab
 - `live/` = running on the live database. `test/` = built on the test database only.
 - `modules/` = Odoo modules. `db-config/` = changes made directly in the database; package them as modules.
 - Numbers in the files (automation, server action, view, field, plan and company IDs) are database IDs. Use XML IDs or
-  settings in the modules instead. Custom modules `discount_types_sales` and `shell_purchase_requisition` are already
-  in the database and are not included here.
+  settings in the modules instead. The code of the existing custom modules is not included here.
+
+## Which modules to modify and which to add
+
+**Modify (custom modules already installed in the database):**
+
+| Module | Item | Change |
+|---|---|---|
+| `discount_rate_field` | 3 | `all_discount_rate`: use the net formula (posted, invoices minus credit notes, company 26 only) |
+| `discount_types_sales` | 4 | Customer Value editable; value -> %; re-apply the discount when the invoice lines change |
+| `shell_purchase_requisition` | 5 | After Exceed activity/email only when the sub-quotas total > parent quota total |
+
+If you prefer not to touch them, put the same logic in a new module that inherits them.
+
+**Add (not in the database repository yet):**
+
+| Module | Item | Status |
+|---|---|---|
+| `analytic_plan_filter` | 1, 7 | code ready; on live it was imported as a zip, keep the same name |
+| `pivot_ratio_measures` | 2, 3 | code ready; on live it was imported as a zip, keep the same name. Add the month/week fields, their automation and the pivot view from `db-config/`, and depend on `discount_types_sales` and `discount_rate_field` |
+| `product_reference` | 6 | to be created from `db-config/` |
+| `analytic_100` | 8 | to be created from `db-config/` (test only) |
+| `pnl_horizontal_groups` | 9 | to be created from `db-config/` (test only) |
+| `analytic_pl_drilldown` | 10 | code ready (test only) |
+| `pnl_analytic_drilldown` | 11 | code ready, never installed or tested |
 
 ## A. Running on live
 
@@ -14,9 +37,9 @@ For the developer: move these changes into the repository connected to the datab
 |---|---|---|---|---|
 | 1 | Analytic filter by plan in financial reports | `modules/analytic_plan_filter` (18.0.1.0.1) | module installed | same |
 | 2 | Pivot ratio measures (All Discount Rate) | `modules/pivot_ratio_measures` (18.0.1.0.3) | module installed | same |
-| 3 | All Discount Rate: net formula, month/week, invoice pivot | `db-config/automation_all_discount_rate_net.py`, `automation_all_discount_rate_month_week.py`, `pivot_customer_invoices.xml` | automations 8, 9; view 5500; action 261 view_mode; fields `x_all_discount_rate_month`, `x_all_discount_rate_week` (float, stored, readonly, not copied) | add to `pivot_ratio_measures` |
-| 4 | Customer discount value <-> % | `db-config/view_customer_value_editable.xml`, `automation_customer_value_to_pct.py`, `automation_lines_reapply_customer_discount.py` | view 5499; automations 6, 7 | new `customer_discount` (depends `discount_types_sales`) |
-| 5 | After Exceed email only when sub-quotas total > parent total | `db-config/automation_after_exceed_mail.py` | automation 10 | new `quota_after_exceed` (depends `shell_purchase_requisition`), or change the condition in that module |
+| 3 | All Discount Rate: net formula, month/week, invoice pivot | `db-config/automation_all_discount_rate_net.py`, `automation_all_discount_rate_month_week.py`, `pivot_customer_invoices.xml` | automations 8, 9; view 5500; action 261 view_mode; fields `x_all_discount_rate_month`, `x_all_discount_rate_week` (float, stored, readonly, not copied) | formula: `discount_rate_field`; the rest: `pivot_ratio_measures` |
+| 4 | Customer discount value <-> % | `db-config/view_customer_value_editable.xml`, `automation_customer_value_to_pct.py`, `automation_lines_reapply_customer_discount.py` | view 5499; automations 6, 7 | `discount_types_sales` |
+| 5 | After Exceed email only when sub-quotas total > parent total | `db-config/automation_after_exceed_mail.py` | automation 10 | `shell_purchase_requisition` |
 | 6 | Product Internal Reference: unique + restricted to a group | `db-config/automation_product_reference_unique.py`, `automation_product_reference_restrict.py`, `views_product_reference.xml` | group 390; automations 11-14; views 5502, 5503 | new `product_reference` |
 
 Trigger fields: automations 8 and 9 = `amount_before_discount, amount_discount_value, bonus_value, customer_value,
